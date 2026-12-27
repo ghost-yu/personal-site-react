@@ -68,11 +68,13 @@ function article(source: string, name: string) {
   return { html: $.html(), headings, plain, minutes };
 }
 
-function postsByDate(name: string) {
+export function postsByDate(name: string) {
   const field = (value: unknown) => replaceName(value, name);
   return collection("share").map(({ fields, slug, body }) => {
     const title = field(fields.title);
     check(title, "请填写文章标题 " + slug);
+    const academic = fields.academic === undefined ? false : fields.academic;
+    check(typeof academic === "boolean", "请使用开关选择是否列入学术博客 " + slug);
     const tags = fields.tags ?? [];
     check(Array.isArray(tags), "文章标签需为列表 " + slug);
     const labels = [...new Set(tags.filter(Boolean).map(field).filter(Boolean))].sort();
@@ -82,7 +84,7 @@ function postsByDate(name: string) {
     const searchText = [title, summary, description, ...labels, plain].join(" ");
     return {
       path: "/share/" + slug + "/", date: stamp(fields.date), title, summary, description,
-      tags: labels, html, headings, searchText, minutes,
+      tags: labels, html, headings, searchText, minutes, academic,
     };
   }).sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -223,9 +225,8 @@ function atom(cfg: Settings, name: string, posts: Post[]) {
   return items.join("") + "</feed>";
 }
 
-export function sharePages(name: string): Record<string, string> {
+export function sharePages(name: string, posts = postsByDate(name)): Record<string, string> {
   const cfg = configuration(name);
-  const posts = postsByDate(name);
   const counts = new Map<string, number>();
   for (const post of posts) {
     for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);

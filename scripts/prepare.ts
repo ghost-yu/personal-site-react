@@ -4,7 +4,8 @@ import { base, url } from '../lib/site'
 import { check, escape, media, read, save, settings, sitemap, text, workData, write } from './data'
 import { localize } from './paths'
 import { academicPages } from '../themes/academic/render'
-import { sharePages } from '../themes/share/render'
+import { academicPosts } from '../themes/academic/posts'
+import { postsByDate, sharePages } from '../themes/share/render'
 import { journalPages } from '../themes/journal/render'
 import { prepareRoom } from '../themes/room/prepare'
 
@@ -63,7 +64,10 @@ async function build() {
   const work=workData(name)
   save('work',work)
   const titles=Object.fromEntries(work.projects.filter(p=>Object.hasOwn(originals,p.slug)).map(p=>[originals[p.slug],p.title]))
-  const pages = {...academicPages(academic,titles),...sharePages(name),...await journalPages(name)}
+  const posts = postsByDate(name)
+  const blog = academicPosts(academicPages(academic,titles),posts,read('assets/academic/sitemap.xml'))
+  write('.generated/public/academic/sitemap.xml',localize(blog.sitemap,'academic'))
+  const pages = {...blog.pages,...sharePages(name,posts),...await journalPages(name)}
   const projects = work.projects.map(p=>'/work/projects/'+p.slug+'/')
   const workPaths=['/work/','/work/sea/','/work/projects/',...projects]
   sitemap('work',workPaths.map(p=>[p]))

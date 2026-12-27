@@ -13,6 +13,7 @@
 | 写日记 | [散步日记](https://app.pagescms.org/github/ghost-yu/personal-site-react/main/collection/journal) → 新建。填标题、时间和网址短名，例如 `rainy-day`。首张照片自动插在第一段之后，正文可继续插图。发表后保留短名。 |
 | 选三张便笺 | [生活 · 桌面便笺](https://app.pagescms.org/github/ghost-yu/personal-site-react/main/file/life) 可以选日记，也可以换日记本站名。「最近一篇」按时间更新。 |
 | 写长文章 | 在 [分享 · 文章](https://app.pagescms.org/github/ghost-yu/personal-site-react/main/collection/share-posts) 新建。两个或更多二级标题自动组成目录。按发布时间排序，同时更新上一篇、下一篇、搜索和 [Atom 订阅](https://ghost-yu.github.io/personal-site-react/share/feed.xml)。 |
+| 同时列入学术博客 | 在文章里打开「同时列入学术博客」并保存。[学术首页](https://ghost-yu.github.io/personal-site-react/academic/) 展示最近三篇，[博客目录](https://ghost-yu.github.io/personal-site-react/academic/blog/)、年份归档和站内搜索收录全部勾选的文章。点击标题直接阅读分享区原文。取消勾选会撤下这些入口，分享区原文和已有的论文引用链接会保留。 |
 | 换分享页横幅或自我介绍 | [分享 · 关于和署名](https://app.pagescms.org/github/ghost-yu/personal-site-react/main/file/share-settings)。横幅留空时沿用 Puma 原图。 |
 | 改首页 | [首页与快捷入口](https://app.pagescms.org/github/ghost-yu/personal-site-react/main/file/home) 可更换头像、英文签名、介绍、短句与第六个入口。手机点底部菜单打开六个入口。 |
 | 改公开昵称、学术介绍或头像 | [学术简历](https://app.pagescms.org/github/ghost-yu/personal-site-react/main/file/academic)。全站共用公开昵称，首页和分享的介绍中可用 `{{name}}` 引用。 |

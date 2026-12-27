@@ -433,6 +433,13 @@ content:
   type: collection
   path: content/share
   subfolders: false
+  view:
+    fields: [title, date, tags]
+    primary: title
+    sort: [date, title]
+    default:
+      sort: date
+      order: desc
   filename:
     template: '{year}-{month}-{day}-{hour}{minute}{second}.md'
     field: create
@@ -456,7 +463,12 @@ content:
   - name: description
     type: text
     label: 搜索摘要
-    description: 留空可沿用简介
+    description: 用于分享搜索和已选入学术博客的摘要。留空沿用简介。
+  - name: academic
+    type: boolean
+    label: 同时列入学术博客
+    description: 选中后，学术区的博客目录、年份归档和站内搜索会链接到这篇文章。最近三篇还会出现在学术首页。
+    default: false
   - name: tags
     type: string
     label: 标签
