@@ -1,0 +1,473 @@
+media:
+  input: uploads
+  output: /uploads
+  extensions:
+  - jpg
+  - jpeg
+  - png
+  - webp
+  - gif
+  - avif
+  rename: safe
+content:
+- name: home
+  label: 首页与快捷入口
+  type: file
+  path: content/home.json
+  format: json
+  fields:
+  - name: brand
+    label: 首页英文签名
+    type: string
+    description: 用英文名和后缀，中间一个点。例如 cheng.test。全站中文昵称在「学术简历」中统一修改。
+    required: true
+    pattern:
+      regex: ^[A-Za-z0-9-]{1,12}[.][A-Za-z0-9-]{1,8}$
+      message: 请使用 name.site 这样的两段式签名。
+  - name: avatar
+    label: 圆形头像
+    type: image
+    description: 留空使用默认圆钟。
+  - name: heading
+    label: 问候语
+    type: string
+    required: true
+  - name: intro
+    label: 一句话介绍
+    type: text
+    required: true
+    description: 保留 {{name}} 会自动填入全站昵称。
+  - name: more_heading
+    label: 展开后的问候语
+    type: string
+    required: true
+  - name: more_intro
+    label: 展开后的介绍
+    type: text
+    required: true
+  - name: featured_label
+    label: 第六个入口的名称
+    type: string
+    required: true
+    description: 使用不超过四个字的短名称。
+  - name: featured
+    label: 第六个入口的站内地址
+    type: string
+    description: 例如 /share/night-route/ 或 /life/journal/。保存时使用已有页面。
+    required: true
+    pattern: ^/(academic|work|life|share)/([a-zA-Z0-9-]+/)*$
+  - name: quotes
+    label: 首页轮换短句
+    type: object
+    list:
+      min: 1
+      collapsible:
+        collapsed: true
+        summary: '{fields.from}'
+    fields:
+    - name: hitokoto
+      label: 短句
+      type: string
+      required: true
+    - name: from
+      label: 出处
+      type: string
+      required: true
+- name: life
+  label: 生活 · 桌面便笺
+  type: file
+  path: content/life.json
+  format: json
+  fields:
+  - name: brand
+    label: 日记本站名
+    type: string
+    required: true
+    description: 建议使用简短的中英文名称。
+  - name: platform
+    label: 第一张便笺
+    type: reference
+    options:
+      collection: journal
+      value: '{fields.slug}'
+      label: '{fields.title}'
+      search: title
+  - name: window
+    label: 第二张便笺
+    type: reference
+    options:
+      collection: journal
+      value: '{fields.slug}'
+      label: '{fields.title}'
+      search: title
+  - name: lanterns
+    label: 第三张便笺
+    type: reference
+    options:
+      collection: journal
+      value: '{fields.slug}'
+      label: '{fields.title}'
+      search: title
+- name: academic
+  label: 学术简历
+  type: file
+  path: content/academic.json
+  format: json
+  fields:
+  - name: name
+    label: 全站公开昵称
+    type: string
+    description: 这个昵称会显示在主页、学术简历、生活、工作和分享等分区。修改前请确认希望公开。
+    required: true
+  - name: institution
+    label: 院校
+    type: string
+    description: 更新学术主页和简历中第一段教育经历。论文、历史动态和 PDF 保留原始记录。
+    required: true
+  - name: degree
+    label: 学位或专业身份
+    type: string
+    required: true
+  - name: interests
+    label: 研究方向
+    type: string
+    description: 用顿号分开，显示在简历摘要和页面关键词中。
+    required: true
+  - name: portrait
+    label: 学术主页照片
+    type: image
+    description: 选用已获许可的公开图片。上传到 /uploads/，支持 JPG、PNG、WebP、GIF 和 AVIF。
+    required: true
+  - name: portrait_alt
+    label: 照片替代文字
+    type: string
+    description: 请用一句话描述图片，供读屏器或图片加载失败时显示。
+    required: true
+  - name: photo_credit
+    label: 摄影署名
+    type: string
+    description: 更换照片时请同步更新来源和作者。
+    required: true
+  - name: opening
+    label: 自我介绍
+    type: text
+    required: true
+  - name: story
+    label: 研究故事
+    type: text
+    required: true
+  - name: project_note
+    label: 项目介绍
+    type: text
+    description: 接在第一个工作项目的链接之后，原链接与项目名称自动保留。
+    required: true
+  - name: cv_summary
+    label: 简历摘要
+    type: text
+    description: 下方会自动接上研究方向。
+    required: true
+- name: work
+  label: 工作 · 房间和海边
+  type: file
+  path: content/work.json
+  format: json
+  fields:
+  - name: headline
+    label: 工作页标题
+    type: string
+    required: true
+    description: 电视机和海边页共用，建议不超过九个汉字。
+  - name: intro
+    label: 工作介绍
+    type: text
+    required: true
+    description: 两个视图都能看到。保留 {{name}} 可自动使用全站昵称。
+  - name: description
+    label: 工作页摘要
+    type: text
+    required: true
+  - name: methods
+    label: 工作方法
+    type: object
+    fields:
+    - name: title
+      label: 手记标题
+      type: string
+      required: true
+    - name: intro
+      label: 手记简介
+      type: text
+      required: true
+    - name: body
+      label: 手记正文
+      type: rich-text
+      required: true
+      options:
+        format: markdown
+- name: work-projects
+  label: 工作 · 项目列表
+  type: collection
+  path: content/work
+  subfolders: false
+  filename: '{fields.slug}.md'
+  view:
+    fields: [title, date, status, role]
+    primary: title
+    sort: [date, title, status]
+    search: [title, role, tags, summary, slug]
+    default:
+      sort: date
+      order: desc
+  fields:
+  - name: title
+    label: 项目名称
+    type: string
+    required: true
+  - name: slug
+    label: 网址短名
+    type: string
+    required: true
+    description: 两个页面共用。用小写英文、数字和短横线，首次发布后请保留。
+    pattern:
+      regex: ^[a-z0-9]+(-[a-z0-9]+)*$
+      message: 例如 night-bus
+  - name: short_title
+    label: 磁带贴纸
+    type: string
+    description: 最多六个字。留空取项目名称前六个字。
+    pattern:
+      regex: ^.{1,6}$
+      message: 请用一至六个字。
+  - name: date
+    label: 项目年月
+    type: string
+    required: true
+    description: 填写形如 2026-06 的年月。最新十二件摆在地毯上，其余放进磁带盒。
+    pattern:
+      regex: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+      message: 例如 2026-06
+  - name: status
+    label: 项目进度
+    type: select
+    default: done
+    required: true
+    description: 两种进度都会公开，保存后自动发布。
+    options:
+      values:
+      - {value: done, label: 已完成}
+      - {value: in-progress, label: 进行中}
+  - name: role
+    label: 我负责的部分
+    type: string
+    required: true
+  - name: summary
+    label: 项目简介
+    type: text
+    description: 用在磁带预览和海边项目列表，建议一两句话。
+    required: true
+  - name: tags
+    label: 标签
+    type: string
+    list: true
+  - name: image
+    label: 项目封面
+    type: image
+    required: true
+    description: 从媒体库选一张照片，同时用于电视和海边页面。
+  - name: alt
+    label: 封面说明
+    type: string
+  - name: gallery
+    label: 更多照片
+    type: object
+    list: true
+    description: 电视可以左右翻相册，海边手记会在正文后显示。
+    fields:
+    - name: image
+      label: 照片
+      type: image
+      required: true
+    - name: alt
+      label: 照片说明
+      type: string
+  - name: body
+    label: 完整手记
+    type: rich-text
+    required: true
+    description: 可用小标题、段落、列表、表格、配图和链接。电视展示文字，海边手记保留完整排版。
+    options:
+      format: markdown
+- name: journal
+  label: 散步日记
+  type: collection
+  path: content/journal
+  subfolders: false
+  filename: '{fields.slug}.md'
+  view:
+    fields:
+    - title
+    - date
+    - tag
+    primary: title
+    sort:
+    - date
+    - title
+    default:
+      sort: date
+      order: desc
+  fields:
+  - name: title
+    label: 日记标题
+    type: string
+    required: true
+  - name: slug
+    label: 网址短名
+    type: string
+    required: true
+    description: 用小写英文、数字和短横线。发表后保留此项，旧链接才能继续使用。
+    pattern:
+      regex: ^[a-z0-9]+(-[a-z0-9]+)*$
+      message: 可填写 night-walk 或 spring-2027
+  - name: date
+    label: 日记时间
+    type: date
+    required: true
+    options:
+      time: true
+      timezone: Asia/Shanghai
+      format: yyyy-MM-dd'T'HH:mm:ssXXX
+  - name: description
+    label: 摘要
+    type: string
+  - name: tag
+    label: 标签
+    type: string
+    description: 填一个词，例如「站台」。无需井号。
+    pattern: ^[^\s#]+$
+  - name: image
+    label: 首张照片
+    type: image
+    description: 照片会自动放在第一段之后。正文中可再插入其他照片。
+  - name: alt
+    label: 照片说明
+    type: string
+  - name: credit
+    label: 摄影者
+    type: string
+  - name: credit_url
+    label: 照片来源网址
+    type: string
+    pattern: ^https://[^\s]+$
+  - name: license
+    label: 照片许可名称
+    type: string
+  - name: license_url
+    label: 照片许可网址
+    type: string
+    pattern: ^https://[^\s]+$
+  - name: body
+    label: 日记正文
+    type: rich-text
+    required: true
+    description: 可使用段落、小标题、强调、列表、链接和配图。日期与主标题自动生成。请勿粘贴 HTML 或模板代码。
+    options:
+      format: markdown
+  - name: short_title
+    label: 正文短标题
+    type: string
+    description: 建议不超过七个汉字。留空沿用日记标题。
+  - name: subtitle
+    label: 页签和搜索里的副标题
+    type: string
+  - name: link_title
+    label: 连读页的上一篇链接文字
+    type: string
+  - name: lead
+    label: 加在首段前面的引言
+    type: string
+  - name: fictional
+    label: 在文末注明故事为虚构
+    type: boolean
+    default: false
+- name: share-settings
+  label: 分享 · 关于和署名
+  type: file
+  path: content/share.json
+  format: json
+  fields:
+  - name: site
+    type: string
+    label: 站名
+    required: true
+  - name: banner
+    label: 分享区横幅
+    type: image
+    description: 选用媒体库里的 JPG、PNG 或 WebP。留空时使用 Puma 原图。
+  - name: subtitle
+    type: string
+    label: 站名下方的短句
+    required: true
+    description: 保留 {{name}} 可自动跟随个人昵称。
+  - name: title
+    type: string
+    label: 关于页标题
+    required: true
+  - name: intro
+    type: text
+    label: 自我介绍
+    required: true
+    description: 段落之间空一行。{{name}} 随个人昵称变化。
+  - name: bio
+    type: text
+    label: 文章末尾的作者简介
+    required: true
+  - name: description
+    type: text
+    label: 页面摘要
+    required: true
+  - name: note
+    type: string
+    label: 文末说明
+- name: share-posts
+  label: 分享 · 文章
+  type: collection
+  path: content/share
+  subfolders: false
+  filename:
+    template: '{year}-{month}-{day}-{hour}{minute}{second}.md'
+    field: create
+  fields:
+  - name: title
+    type: string
+    label: 标题
+    required: true
+  - name: date
+    type: date
+    label: 文章日期
+    required: true
+    options:
+      time: true
+      timezone: Asia/Shanghai
+      format: yyyy-MM-dd'T'HH:mm:ssXXX
+  - name: summary
+    type: text
+    label: 关于页和目录中的简介
+    required: true
+  - name: description
+    type: text
+    label: 搜索摘要
+    description: 留空可沿用简介
+  - name: tags
+    type: string
+    label: 标签
+    list: true
+  - name: body
+    label: 正文
+    type: rich-text
+    required: true
+    description: 用二级标题自动生成目录。可在媒体库上传图片，站内链接从 / 开始。
+    options:
+      format: markdown
+settings:
+  content:
+    merge: true

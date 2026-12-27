@@ -1,0 +1,24 @@
+{
+  "brand": "cheng.test",
+  "heading": "Hello World !",
+  "intro": "我是{{name}}，喜欢坐末班车，也收集街角的声音。",
+  "more_heading": "Time flies !",
+  "more_intro": "再点一下，回到我的网站列表。",
+  "avatar": "/uploads/logo.png",
+  "featured": "/share/night-route/",
+  "featured_label": "长文",
+  "quotes": [
+    {
+      "hitokoto": "那一声让我认出了路，也只属于那一晚。",
+      "from": "夜班车声音地图"
+    },
+    {
+      "hitokoto": "画面里还空着，车轮已经到了。",
+      "from": "街角录音档案"
+    },
+    {
+      "hitokoto": "椅子空着，伞底下还挂着一滴水。",
+      "from": "夜班车窗上的第二把伞"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+Puma 6.1.0 — https://github.com/bigfa/Puma/tree/23383f0708a9306919396d1144a1771ceea78fbd
+Author: bigfa (https://github.com/bigfa). GPL-2.0-or-later.
+Theme declaration and license terms: Puma-theme.txt, WordPress-and-GPL-2.0.txt.
+Corresponding unmodified source:
+https://codeload.github.com/bigfa/Puma/zip/23383f0708a9306919396d1144a1771ceea78fbd
+SHA-256 c2549fedbb5d500b79dda7d21e4b6eb59b29ef54b9b580162c69b4ee883fd132
+Original templates: header.php, page.php, single.php, search.php, template-parts/content.php and footer.php.
+Original built theme files in assets/css, assets/fonts, assets/images and assets/js/app.min.js are reproduced unchanged.
+Reference: https://slykiten.com/about/ (layout only). No author biography, avatar, comments or page text copied.
+The original theme credit is retained in every page footer.
+
+WordPress 7.2 (https://wordpress.org/), GPL-2.0-or-later, generated the initial HTML using a disposable local SQLite database. No server is needed to display these pages.
+Static adaptation (2026-12-26): fictional posts and menus, local asset URLs, absolute dates, no server-dependent counters, comments or voting, local search and feed. On initial viewports up to 768px the native fixed toggle is disabled to avoid covering text. The original theme bootstrap still follows the system preference. The static adaptations to this theme are also licensed GPL-2.0-or-later.
+The local search adapter is provided in source form at ../assets/js/search.js.
+Open Sans version 3.000: Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans).
+SIL Open Font License 1.1, see OpenSans-OFL.txt from https://raw.githubusercontent.com/googlefonts/opensans/main/OFL.txt.
+Original photos used in the fictional night-route post are separate works under the Unsplash License (https://unsplash.com/license).
+Tom Grünbauer — https://unsplash.com/photos/8_9Rix4OvrM
+MChe Lee — https://unsplash.com/photos/LrCfWqUssYU
+Pedro Forester Da Silva — https://unsplash.com/photos/wbqGYlFqZvo
+
+React static adaptation (2026-12-27): themes/share renders the static templates with TypeScript. During export, scripts/paths.ts adjusts URLs and isolates preference keys for project subpaths. These changes are also licensed GPL-2.0-or-later.

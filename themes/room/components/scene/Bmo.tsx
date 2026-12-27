@@ -1,0 +1,149 @@
+// The console character. Local coordinates: body 140×170 with its top-left at (0,0) (plus an 8px
+// back slab for depth); legs hang to y≈205. Rendered in the resting (sitting) pose; GSAP takes over
+// the transforms of the named groups. Keep ids and pivots: legs 42/98,168 · arms 2/138,92 · slot.
+const ink = '#33504a';
+const limb = '#6fa596';
+const limbDark = '#4f7f72';
+
+export default function Bmo() {
+  return (
+    <g id="bmo" data-mood="idle">
+      <defs>
+        <linearGradient id="bmo-case" x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0" stopColor="#94c7b8" /><stop offset="0.55" stopColor="#78ae9f" /><stop offset="1" stopColor="#689d8f" />
+        </linearGradient>
+        <linearGradient id="bmo-lcd" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d3ead0" /><stop offset="1" stopColor="#b9d9b5" />
+        </linearGradient>
+        <radialGradient id="bmo-red" cx="0.35" cy="0.3" r="0.75">
+          <stop offset="0" stopColor="#f08a7f" /><stop offset="1" stopColor="#c2473d" />
+        </radialGradient>
+        <radialGradient id="bmo-yellow" cx="0.35" cy="0.3" r="0.75">
+          <stop offset="0" stopColor="#f6db82" /><stop offset="1" stopColor="#d6a637" />
+        </radialGradient>
+        <linearGradient id="bmo-limb" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#86b9aa" /><stop offset="1" stopColor={limbDark} />
+        </linearGradient>
+      </defs>
+
+      <ellipse id="bmo-shadow" cx="74" cy="201" rx="82" ry="11" fill="#4a2a16" opacity="0.2" />
+      <g id="bmo-legs">
+        <g id="bmo-leg-l" transform="rotate(48 42 168)">
+          <line x1="42" y1="168" x2="42" y2="201" stroke={ink} strokeWidth="12" strokeLinecap="round" />
+          <line x1="42" y1="168" x2="42" y2="201" stroke="url(#bmo-limb)" strokeWidth="7.5" strokeLinecap="round" />
+          <path d="M31 205 Q 31 197 42 197 Q 53 197 53 205 Z" fill={limb} stroke={ink} strokeWidth="2.2" />
+        </g>
+        <g id="bmo-leg-r" transform="rotate(-48 98 168)">
+          <line x1="98" y1="168" x2="98" y2="201" stroke={ink} strokeWidth="12" strokeLinecap="round" />
+          <line x1="98" y1="168" x2="98" y2="201" stroke="url(#bmo-limb)" strokeWidth="7.5" strokeLinecap="round" />
+          <path d="M87 205 Q 87 197 98 197 Q 109 197 109 205 Z" fill={limb} stroke={ink} strokeWidth="2.2" />
+        </g>
+      </g>
+
+      <g id="bmo-body" transform="translate(0 22)">
+        <g id="bmo-arm-l" transform="rotate(18 2 92)">
+          <path d="M2 92 Q -14 106 -20 128" fill="none" stroke={ink} strokeWidth="12" strokeLinecap="round" />
+          <path d="M2 92 Q -14 106 -20 128" fill="none" stroke={limb} strokeWidth="7" strokeLinecap="round" />
+          <circle cx="-20" cy="130" r="6.5" fill={limb} stroke={ink} strokeWidth="2.2" />
+        </g>
+        <g id="bmo-arm-r" transform="rotate(-18 138 92)">
+          <path d="M138 92 Q 156 106 162 128" fill="none" stroke={ink} strokeWidth="12" strokeLinecap="round" />
+          <path d="M138 92 Q 156 106 162 128" fill="none" stroke={limbDark} strokeWidth="7" strokeLinecap="round" />
+          <circle cx="162" cy="130" r="6.5" fill={limbDark} stroke={ink} strokeWidth="2.2" />
+        </g>
+
+        {/* casing: back slab for depth, front with light falling from the top-left */}
+        <rect x="9" y="-6" width="140" height="170" rx="16" fill="#4e7f73" stroke={ink} strokeWidth="2.5" />
+        <path d="M18 -6 L9 3 M140 -6 L149 3" stroke={ink} strokeWidth="1" opacity="0.4" />
+        <rect x="0" y="0" width="140" height="170" rx="16" fill="url(#bmo-case)" stroke={ink} strokeWidth="2.5" />
+        <path d="M12 6 Q 14 3 24 3 H96" fill="none" stroke="#c4e4da" strokeWidth="2.4" strokeLinecap="round" opacity="0.85" />
+        <path d="M4 22 V146" stroke="#c4e4da" strokeWidth="1.6" strokeLinecap="round" opacity="0.45" />
+        <path d="M136 20 V150 Q 136 166 120 167" fill="none" stroke="#4e7f73" strokeWidth="3" opacity="0.55" />
+        <rect id="bmo-port" x="146" y="40" width="7" height="18" rx="2" fill="#3f6a60" stroke={ink} strokeWidth="1.6" />
+        <path d="M148 44 V54 M151 44 V54" stroke="#9fc9bd" strokeWidth="0.8" />
+        {/* the cable's plug, pushed into the port (the console plugs it in during the intro) */}
+        <g id="bmo-plug">
+          <rect x="153" y="43" width="14" height="12" rx="2.5" fill="#3a3a3a" stroke="#1f1f1f" strokeWidth="1.5" />
+          <path d="M156 46 H164" stroke="#777" strokeWidth="1.2" strokeLinecap="round" />
+        </g>
+        <g fill="#5d9083">
+          <circle cx="8" cy="8" r="1.6" /><circle cx="132" cy="8" r="1.6" /><circle cx="8" cy="162" r="1.6" /><circle cx="132" cy="162" r="1.6" />
+        </g>
+
+        {/* screen: recessed bezel, LCD with a pixel grid and glass glare */}
+        <rect x="11" y="11" width="118" height="82" rx="11" fill="#5e9285" />
+        <rect x="13" y="13" width="114" height="78" rx="10" fill="#33534c" />
+        <rect id="bmo-screen" x="17" y="16" width="106" height="71" rx="8" fill="url(#bmo-lcd)" />
+        <rect x="17" y="16" width="106" height="71" rx="8" fill="none" stroke="#2f4a3f" strokeOpacity="0.25" strokeWidth="2" />
+
+        <g id="bmo-face" fill="#2f4a3f" stroke="#2f4a3f" strokeLinecap="round">
+          <g data-face="idle">
+            <g id="bmo-eyes">
+              <ellipse cx="51" cy="47" rx="4" ry="5.5" stroke="none" />
+              <ellipse cx="89" cy="47" rx="4" ry="5.5" stroke="none" />
+            </g>
+            <path d="M60 62 Q 70 70 80 62" fill="none" strokeWidth="2.8" />
+            <ellipse cx="42" cy="61" rx="6" ry="3" fill="#e9a29a" stroke="none" opacity="0.6" />
+            <ellipse cx="98" cy="61" rx="6" ry="3" fill="#e9a29a" stroke="none" opacity="0.6" />
+          </g>
+          <g data-face="blink" style={{ display: 'none' }}>
+            <path d="M46 48 H56 M84 48 H94" strokeWidth="3" />
+            <path d="M60 62 Q 70 70 80 62" fill="none" strokeWidth="2.8" />
+          </g>
+          <g data-face="happy" style={{ display: 'none' }}>
+            <path d="M45 50 Q 51 41 57 50 M83 50 Q 89 41 95 50" fill="none" strokeWidth="3" />
+            <path d="M58 59 Q 70 59 82 59 Q 80 73 70 73 Q 60 73 58 59 Z" strokeWidth="2" />
+            <path d="M63 67 Q 70 64 77 67 Q 74 71 70 71 Q 66 71 63 67 Z" fill="#d9574c" stroke="none" />
+            <ellipse cx="42" cy="60" rx="6" ry="3" fill="#e9a29a" stroke="none" />
+            <ellipse cx="98" cy="60" rx="6" ry="3" fill="#e9a29a" stroke="none" />
+          </g>
+          <g data-face="bored" style={{ display: 'none' }}>
+            <path d="M45 46 H57 M83 46 H95" strokeWidth="3" />
+            <ellipse cx="51" cy="49" rx="3.5" ry="2.5" stroke="none" />
+            <ellipse cx="89" cy="49" rx="3.5" ry="2.5" stroke="none" />
+            <path d="M62 65 H78" strokeWidth="2.8" />
+          </g>
+          <g data-face="surprised" style={{ display: 'none' }}>
+            <circle cx="51" cy="46" r="6" fill="none" strokeWidth="2.6" />
+            <circle cx="89" cy="46" r="6" fill="none" strokeWidth="2.6" />
+            <circle cx="51" cy="46" r="2.3" stroke="none" />
+            <circle cx="89" cy="46" r="2.3" stroke="none" />
+            <ellipse cx="70" cy="66" rx="5" ry="6" fill="none" strokeWidth="2.6" />
+          </g>
+        </g>
+        <path d="M22 24 Q 24 19 32 19 H64 L30 60 Q 22 50 22 34 Z" fill="#fff" opacity="0.13" />
+
+        {/* tape door */}
+        <rect x="14" y="99" width="74" height="17" rx="5" fill="#5e9285" />
+        <rect x="16" y="101" width="70" height="13" rx="4" fill="#38584f" />
+        <rect id="bmo-slot" x="20" y="105" width="62" height="5" rx="2.5" fill="#18241f" />
+        <path d="M20 103 H82" stroke="#9fc9bd" strokeWidth="0.8" opacity="0.5" />
+
+        {/* controls, each with a little drop shadow so they sit proud of the case */}
+        <circle cx="37.5" cy="142" r="14" fill="#4e7f73" opacity="0.6" />
+        <circle cx="36" cy="140" r="14" fill="url(#bmo-yellow)" stroke={ink} strokeWidth="2.2" />
+        <circle cx="36" cy="140" r="9" fill="none" stroke="#b78a2a" strokeWidth="1" />
+        <path d="M36 129 V137" stroke={ink} strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="107.5" cy="129" r="9.5" fill="#4e7f73" opacity="0.6" />
+        <circle cx="106" cy="127" r="9.5" fill="url(#bmo-red)" stroke={ink} strokeWidth="2.2" />
+        <ellipse cx="103" cy="123.5" rx="3.4" ry="2.2" fill="#fff" opacity="0.45" />
+        <rect x="81.5" y="142.5" width="12" height="12" rx="2" transform="rotate(45 87.5 148.5)" fill="#4e7f73" opacity="0.6" />
+        <rect x="80" y="141" width="12" height="12" rx="2" transform="rotate(45 86 147)" fill="#8fbf6a" stroke={ink} strokeWidth="2" />
+        <rect x="103.5" y="145.5" width="22" height="8" rx="4" fill="#4e7f73" opacity="0.6" />
+        <rect x="102" y="144" width="22" height="8" rx="4" fill="#6f9fcf" stroke={ink} strokeWidth="2" />
+        <path d="M106 146 H118" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity="0.45" />
+        <g fill="#4e7f73">
+          {[0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((c) => <circle key={c} cx={100 + c * 5.5} cy={104 + r * 5.5} r="1.5" />))}
+        </g>
+        <g fill="#5d9083"><circle cx="58" cy="160" r="1.8" /><circle cx="65" cy="160" r="1.8" /><circle cx="72" cy="160" r="1.8" /></g>
+      </g>
+
+      <g id="bmo-notes" aria-hidden="true">
+        <g className="bmo-note" opacity="0"><g transform="translate(-6 40)"><path d="M0 0 V-17 Q 6 -14 9 -9" fill="none" stroke="#d9574c" strokeWidth="2.2" strokeLinecap="round" /><ellipse cx="-3" cy="0" rx="4" ry="3" transform="rotate(-20 -3 0)" fill="#d9574c" /></g></g>
+        <g className="bmo-note" opacity="0"><g transform="translate(150 30)"><path d="M0 0 V-16 L12 -19 V-3" fill="none" stroke="#2c8c80" strokeWidth="2.2" strokeLinecap="round" /><ellipse cx="-3" cy="0" rx="4" ry="3" transform="rotate(-20 -3 0)" fill="#2c8c80" /><ellipse cx="9" cy="-3" rx="4" ry="3" transform="rotate(-20 9 -3)" fill="#2c8c80" /></g></g>
+        <g className="bmo-note" opacity="0"><g transform="translate(70 -4)"><path d="M0 0 V-17 Q 6 -14 9 -9" fill="none" stroke="#8b6fb0" strokeWidth="2.2" strokeLinecap="round" /><ellipse cx="-3" cy="0" rx="4" ry="3" transform="rotate(-20 -3 0)" fill="#8b6fb0" /></g></g>
+        <g className="bmo-note" opacity="0"><g transform="translate(-14 90)"><path d="M0 0 V-16 L12 -19 V-3" fill="none" stroke="#c98a1e" strokeWidth="2.2" strokeLinecap="round" /><ellipse cx="-3" cy="0" rx="4" ry="3" transform="rotate(-20 -3 0)" fill="#c98a1e" /><ellipse cx="9" cy="-3" rx="4" ry="3" transform="rotate(-20 9 -3)" fill="#c98a1e" /></g></g>
+      </g>
+    </g>
+  );
+}

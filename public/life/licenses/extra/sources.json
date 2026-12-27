@@ -1,0 +1,261 @@
+[
+  {
+    "name": "@babel/runtime",
+    "version": "7.19.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/@babel/runtime@7.19.0/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "@emotion/is-prop-valid",
+    "version": "0.8.8",
+    "license": "MIT",
+    "source": "https://unpkg.com/@emotion/is-prop-valid@0.8.8/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "@emotion/memoize",
+    "version": "0.7.4",
+    "license": "MIT",
+    "source": "https://unpkg.com/@emotion/memoize@0.7.4/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "@emotion/unitless",
+    "version": "0.7.5",
+    "license": "MIT",
+    "source": "https://unpkg.com/@emotion/unitless@0.7.5/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "animate.css",
+    "version": "3.7.2",
+    "license": "MIT",
+    "source": "https://unpkg.com/animate.css@3.7.2/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "history",
+    "version": "4.10.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/history@4.10.1/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "hoist-non-react-statics",
+    "version": "3.3.2",
+    "license": "BSD-3-Clause",
+    "source": "https://unpkg.com/hoist-non-react-statics@3.3.2/LICENSE.md",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "is-what",
+    "version": "3.14.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/is-what@3.14.1/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "isarray",
+    "version": "1.0.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/isarray@1.0.0/README.md",
+    "basis": "License section of the bundled README"
+  },
+  {
+    "name": "lodash",
+    "version": "4.17.21",
+    "license": "MIT",
+    "source": "https://unpkg.com/lodash@4.17.21/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "memoize-one",
+    "version": "5.2.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/memoize-one@5.2.1/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "merge-anything",
+    "version": "2.4.4",
+    "license": "MIT",
+    "source": "https://unpkg.com/merge-anything@2.4.4/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "mini-create-react-context",
+    "version": "0.4.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/mini-create-react-context@0.4.1/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "object-assign",
+    "version": "4.1.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/object-assign@4.1.1/license",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "path-to-regexp",
+    "version": "1.8.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/path-to-regexp@1.8.0/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "process",
+    "version": "0.11.10",
+    "license": "MIT",
+    "source": "https://unpkg.com/process@0.11.10/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "prop-types",
+    "version": "15.8.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/prop-types@15.8.1/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react",
+    "version": "16.14.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/react@16.14.0/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react-dom",
+    "version": "16.14.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/react-dom@16.14.0/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react-draggable",
+    "version": "3.3.2",
+    "license": "MIT",
+    "source": "https://unpkg.com/react-draggable@3.3.2/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react-fast-compare",
+    "version": "2.0.4",
+    "license": "MIT",
+    "source": "https://unpkg.com/react-fast-compare@2.0.4/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react-helmet",
+    "version": "5.2.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/react-helmet@5.2.1/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react-is",
+    "version": "16.13.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/react-is@16.13.1/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react-router",
+    "version": "5.3.3",
+    "license": "MIT",
+    "source": "https://unpkg.com/react-router@5.3.3/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react-router-dom",
+    "version": "5.3.3",
+    "license": "MIT",
+    "source": "https://unpkg.com/react-router-dom@5.3.3/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react-side-effect",
+    "version": "1.2.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/react-side-effect@1.2.0/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "react-tilt",
+    "version": "0.1.4",
+    "license": "MIT",
+    "source": "https://registry.npmjs.org/react-tilt/0.1.4",
+    "basis": "No separate license file in this package. MIT designation and author (Jonathan Dion) from npm metadata. Standard MIT terms from SPDX, with the named author and no year inferred."
+  },
+  {
+    "name": "react95",
+    "version": "2.0.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/react95@2.0.0/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "resolve-pathname",
+    "version": "3.0.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/resolve-pathname@3.0.0/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "scheduler",
+    "version": "0.19.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/scheduler@0.19.1/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "shallowequal",
+    "version": "1.1.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/shallowequal@1.1.0/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "styled-components",
+    "version": "4.4.1",
+    "license": "MIT",
+    "source": "https://raw.githubusercontent.com/styled-components/styled-components/v4.4.1/LICENSE",
+    "basis": "Upstream LICENSE from the matching release tag"
+  },
+  {
+    "name": "stylis",
+    "version": "3.5.4",
+    "license": "MIT",
+    "source": "https://unpkg.com/stylis@3.5.4/LICENSE.md",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "stylis-rule-sheet",
+    "version": "0.0.10",
+    "license": "MIT",
+    "source": "https://registry.npmjs.org/stylis-rule-sheet/0.0.10",
+    "basis": "No separate license file in this package. MIT designation and author (Sultan Tarimo) from npm metadata. Standard MIT terms from SPDX, with the named author and no year inferred."
+  },
+  {
+    "name": "tiny-invariant",
+    "version": "1.2.0",
+    "license": "MIT",
+    "source": "https://unpkg.com/tiny-invariant@1.2.0/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "value-equal",
+    "version": "1.0.1",
+    "license": "MIT",
+    "source": "https://unpkg.com/value-equal@1.0.1/LICENSE",
+    "basis": "Bundled license file"
+  },
+  {
+    "name": "webpack",
+    "version": "4.29.6",
+    "license": "MIT",
+    "source": "https://unpkg.com/webpack@4.29.6/LICENSE",
+    "basis": "Bundled license file"
+  }
+]

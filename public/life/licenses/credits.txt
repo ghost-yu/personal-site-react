@@ -1,0 +1,30 @@
+散步日记 · 阿澄的电脑
+本站为非商业个人主页。内容和人物均为虚构。
+
+Simone’s Computer © 2026 Simone Marzulli
+https://simone.computer/
+https://github.com/syxanash/syxanash.github.io/tree/9b9b0e2dfd292804276aa7e48a3d287c77feaf5a
+程序采用 MIT 许可，见同目录 Simone-MIT.txt。
+保留了原版窗口、便笺、动效、废纸篓与切换桌布功能。修改了文字、应用清单、路径、壁纸与服务连接。
+Simone Marzulli 自制的图标和动态图标未经修改，按 CC BY-NC-SA 4.0 使用。
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+https://github.com/syxanash/syxanash.github.io/blob/9b9b0e2dfd292804276aa7e48a3d287c77feaf5a/src/components/windows/Credits.js
+
+第三方程序及依赖的声明见 extra/notices.txt。
+
+Subtle Patterns 桌面纹理 © 2013 Atle Mo
+来自 Atle Mo 收录的原始图案，未作修改。CC BY-SA 3.0
+https://github.com/atlemo/SubtlePatterns/tree/ad43c4b87cac2ed0c449218d0b7808e51d1b6ce3
+https://creativecommons.org/licenses/by-sa/3.0/
+Pool Table · Caveman
+https://www.toptal.com/designers/subtlepatterns/pool-table/
+Green Fibers · Matteo Di Capua
+https://www.toptal.com/designers/subtlepatterns/green-fibers/
+Concrete Wall · Atle Mo
+https://www.toptal.com/designers/subtlepatterns/concrete-wall/
+
+摄影作品按 Unsplash License 使用。
+https://unsplash.com/license
+Tom Grünbauer · https://unsplash.com/photos/8_9Rix4OvrM
+Pedro Forester Da Silva · https://unsplash.com/photos/wbqGYlFqZvo
+MChe Lee · https://unsplash.com/photos/LrCfWqUssYU

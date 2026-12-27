@@ -1,0 +1,14 @@
+{
+  "result": {
+    "city": {
+      "City": "示例市"
+    },
+    "condition": {
+      "day_weather": "晴",
+      "min_degree": 18,
+      "max_degree": 22,
+      "day_wind_direction": "南",
+      "day_wind_power": 2
+    }
+  }
+}

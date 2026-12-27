@@ -1,0 +1,33 @@
+{
+  "name": "personal-site-react",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "content": "node --import tsx scripts/prepare.ts",
+    "dev": "npm run build && npm run preview",
+    "preview": "node --import tsx scripts/preview.ts",
+    "build": "npm run content && next build --webpack && node --import tsx scripts/finish.ts && npm run verify",
+    "verify": "node --import tsx scripts/verify.ts",
+    "test": "node --import tsx --test scripts/test.ts"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "gsap": "3.15.1",
+    "swiper": "11.1.1",
+    "dayjs": "1.11.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "typescript": "5.9.3",
+    "tsx": "^4",
+    "cheerio": "^1.1.2",
+    "yaml": "^2",
+    "markdown-it": "^14",
+    "@types/markdown-it": "^14",
+    "sharp": "0.35.6"
+  }
+}

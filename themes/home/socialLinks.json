@@ -1,0 +1,38 @@
+[
+  {
+    "name": "简历 PDF",
+    "tip": "简历 PDF",
+    "url": "/academic/assets/pdf/acheng-cv.pdf",
+    "icon": "/images/shortcuts/file-type-pdf.svg"
+  },
+  {
+    "name": "站台日记",
+    "tip": "站台日记",
+    "url": "/life/platform/",
+    "icon": "/images/shortcuts/camera.svg"
+  },
+  {
+    "name": "夜班车声音地图",
+    "tip": "夜班车声音地图",
+    "url": "/work/projects/night-bus/",
+    "icon": "/images/shortcuts/train.svg"
+  },
+  {
+    "name": "给录音起名字",
+    "tip": "给录音起名字",
+    "url": "/share/sound-files/",
+    "icon": "/images/shortcuts/headphones.svg"
+  },
+  {
+    "name": "纸车票",
+    "tip": "纸车票",
+    "url": "/share/paper-tickets/",
+    "icon": "/images/shortcuts/notebook.svg"
+  },
+  {
+    "name": "主页模板源码",
+    "tip": "主页模板源码",
+    "url": "https://github.com/imsyy/home",
+    "icon": "/images/shortcuts/brand-github.svg"
+  }
+]

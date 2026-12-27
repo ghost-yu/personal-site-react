@@ -1,0 +1,14 @@
+.xicon {
+  width: 1em;
+  height: 1em;
+  display: inline-flex;
+}
+
+.xicon svg {
+  width: 1em;
+  height: 1em;
+}
+
+.xicon svg:not([fill]) {
+  fill: currentColor;
+}

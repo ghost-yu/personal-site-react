@@ -1,0 +1,5 @@
+* text=auto eol=lf
+public/** -text
+uploads/** -text
+assets/** -text
+themes/**/*.html -text

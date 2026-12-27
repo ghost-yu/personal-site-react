@@ -1,0 +1,43 @@
+阿澄的主页 · 素材与许可
+
+阿澄的个人资料、创作经历和天气均为虚构示例。站内的作品署名分别属于原作者。
+
+首页由 imsyy 的 Home 4.1.4 改编，随附 imsyy-home.txt。
+https://github.com/imsyy/home/tree/869cf47e9a41eac0839828f39cbc0a535d5c3a5b
+首页的布局和组件沿用 imsyy 主题。圆钟采用 Android Open Source Project 的 DeskClock 图标，见 android-clock-NOTICE.txt。
+https://android.googlesource.com/platform/packages/apps/DeskClock/+/c5d88854be6ee258d50fddf4e1a2b979cd96ae52/res/mipmap-xxxhdpi/ic_launcher_alarmclock.png
+数字时钟采用 Jan Bobrowski 的 7-Segment 3.0，见 7-Segment-OFL.txt。为兼容原组件，字体文件沿用 UnidreamLED.ttf 路径，字体内容保持原样。
+https://torinak.com/font/7-segment
+Pacifico 沿用作者提供的完整字体，见 Pacifico-OFL.txt。六个快捷图标来自 Tabler Icons，见 tabler-icons.txt。
+
+海浪来自 Ruvim M 的 Bird’s Eye View of Ocean Waves，视频与封面沿用 Call me Sam 示例原件。
+https://www.pexels.com/video/bird-s-eye-view-of-ocean-waves-1918465/
+https://www.pexels.com/license/
+https://github.com/victoriadrake/hugo-theme-sam/tree/a4704294d686cd2da39778abdaa7ea8fee3056d6/exampleSite/static
+Call me Sam 许可见 call-me-sam.txt。
+
+站台 · Tom Grünbauer
+https://unsplash.com/photos/8_9Rix4OvrM
+夜窗 · Pedro Forester Da Silva
+https://unsplash.com/photos/wbqGYlFqZvo
+灯笼 · MChe Lee
+https://unsplash.com/photos/LrCfWqUssYU
+雨夜 · Marcan Edwards
+https://unsplash.com/photos/Kncw0pLGKzY
+照片采用 Unsplash License。
+https://unsplash.com/license
+
+河岸的十二级台阶 · Road to Nowhere · Todd Huffman, 2007
+https://www.flickr.com/photos/oddwick/523041471/
+https://commons.wikimedia.org/wiki/File:Road_to_Nowhere_%28523041471%29.jpg
+CC BY 2.0 · https://creativecommons.org/licenses/by/2.0/
+媒体库保留原文件。磁带房间会生成缩略图，封面按版面裁切显示。
+
+工作区的磁带房间采用 Erol Çelik 的 bmo-portfolio，许可见 /work/licenses/bmo-portfolio.txt。
+海边手记采用 Umut Bayraktar 的 Personal-Website，许可与剪影来源见 /work/credits/umutxyp.txt 和 /work/credits/silhouettes.txt。
+
+生活区桌面原作 Simone Marzulli，详细许可见 /life/licenses/credits.txt。
+代码采用 MIT，作者自制的图标与动态图标采用 CC BY-NC-SA 4.0。
+日记本使用 Obsidian Digital Garden 和 iB Writer，另行实现了以 Feifun 截图为参考的复古窗口与阅读交互。
+日记本主题、依赖和字体许可见 /life/journal/licenses/、/life/journal/vendor/licenses/ 和 /life/journal/fonts/。
+分享区使用 bigfa 的 Puma 6.1.0，详见 /share/licenses/NOTICE.txt。

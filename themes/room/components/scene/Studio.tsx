@@ -1,0 +1,392 @@
+// The whole room as one SVG. Background art is drawn once per layout
+// (desktop 1600×900, mobile 900×1600) and toggled with [data-layout]; every
+// interactive / animated object exists once inside a `[data-place]` group
+// whose transform the inline script sets for the current layout.
+import { AREA_DESKTOP as AREA_D, AREA_MOBILE as AREA_M, assignColors, CASSETTE_W, LAYOUT_SEED, MAX_ON_RUG, NEIGHBOUR, RUG_MOBILE as RUG_M, SCALE_DESKTOP as SCALE_D, SCALE_MOBILE as BASE_M, scatterCassettes } from '../../lib/layout';
+import { mulberry32 } from '../../lib/rng';
+import Bmo from './Bmo';
+import Tv from './Tv';
+import Corkboard from './Corkboard';
+import Radio from './Radio';
+import TapeHint from './TapeHint';
+import LangSwitch from './LangSwitch';
+import Cassette from './Cassette';
+import TapeBox from './TapeBox';
+
+import { tapes as all } from '../../data';
+const tapes = all.filter((t) => !t.boxed);
+const boxed = all.filter((t) => t.boxed);
+if (tapes.length > MAX_ON_RUG) throw new Error(`${tapes.length} tapes on the rug, at most ${MAX_ON_RUG} fit: set "boxed": true on some`);
+
+// Tapes lie scattered on the rug: desktop on the strip right of the console, mobile on the rug
+// around it. Look-alike colours never land next to each other (assignColors). A tape keeps one
+// turn on the floor in both layouts (its desktop one), because the turn is drawn into the tape.
+// With at most four tapes the original scattering algorithm has room for larger touch targets.
+const SCALE_M = tapes.length <= 4 ? 1.55 : BASE_M;
+const colors = tapes.map((t) => t.color);
+const slotsD = scatterCassettes(tapes.length, AREA_D, SCALE_D, LAYOUT_SEED);
+const slotsM = scatterCassettes(tapes.length, AREA_M, SCALE_M, LAYOUT_SEED);
+// Reserve room for the lowest tape and the one-line credit without shifting individual tapes.
+const desktopHeight = Math.ceil(Math.max(740, ...slotsD.map(({ y }) => y - 90 + 76)));
+const mobileHeight = Math.ceil(Math.max(1498, ...slotsM.map(({ y }) => y - 150 + 125)));
+const tapeAtD = assignColors(colors, slotsD, NEIGHBOUR * CASSETTE_W * SCALE_D);
+const tapeAtM = assignColors(colors, slotsM, NEIGHBOUR * CASSETTE_W * SCALE_M);
+const slotOf = (tapeAt: number[], slots: typeof slotsD, i: number) => slots[tapeAt.indexOf(i)];
+const turn = tapes.map((_, i) => slotOf(tapeAtD, slotsD, i).rot);
+// nearer tapes (lower on screen) are drawn last, over the ones behind them
+const drawOrder = tapes.map((t, i) => ({ t, i })).sort((a, b) => slotOf(tapeAtD, slotsD, a.i).y - slotOf(tapeAtD, slotsD, b.i).y);
+const tapePlace = (s: { x: number; y: number }, scale: number) => `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) scale(${scale})`;
+
+// where the crate stands, and the point in it that its tapes fly from and back to
+const BOX_D = { x: 1148, y: 582, scale: 1 }, BOX_M = { x: 124, y: 896, scale: 1 };
+const inBox = (b: typeof BOX_D) => Object.fromEntries(boxed.map((t) => [`tape:${t.slug}`, tapePlace({ x: b.x + 62 * b.scale, y: b.y + 26 * b.scale }, 0.55 * b.scale)]));
+
+const layouts = {
+  desktop: {
+    viewBox: `170 90 1260 ${desktopHeight}`,
+    places: {
+      board: 'translate(290 196)',
+      lang: 'translate(1300 100) scale(1.1)',
+      tv: 'translate(690 228)',
+      radio: 'translate(1146 456)',
+      box: `translate(${BOX_D.x} ${BOX_D.y}) scale(${BOX_D.scale})`,
+      ...inBox(BOX_D),
+      bmo: 'translate(250 455) scale(1.6)',
+      hint: 'translate(588 590)',
+      ...Object.fromEntries(tapes.map((t, i) => [`tape:${t.slug}`, tapePlace(slotOf(tapeAtD, slotsD, i), SCALE_D)])),
+    },
+  },
+  mobile: {
+    viewBox: `40 150 820 ${mobileHeight}`,
+    places: {
+      board: 'translate(116 332)',
+      lang: 'translate(458 204) scale(1.75)',
+      tv: 'translate(480 608)',
+      radio: 'translate(118 768)',
+      box: `translate(${BOX_M.x} ${BOX_M.y}) scale(${BOX_M.scale})`,
+      ...inBox(BOX_M),
+      bmo: 'translate(90 1000) scale(1.6)',
+      hint: 'translate(590 1030)',
+      ...Object.fromEntries(tapes.map((t, i) => [`tape:${t.slug}`, tapePlace(slotOf(tapeAtM, slotsM, i), SCALE_M)])),
+    },
+  },
+};
+
+// Precomputed TV static (opacity-only animation later).
+const rnd = mulberry32(99);
+const noise = Array.from({ length: 70 }, () => ({
+  x: Math.floor(rnd() * 24), y: Math.floor(rnd() * 24), w: 1 + Math.floor(rnd() * 3), g: Math.floor(120 + rnd() * 135),
+}));
+
+// The hollow-tree ceiling: a quadratic arch from (x0,y) to (x1,y) through apex (cx, top).
+type Arch = { x0: number; x1: number; y: number; cx: number; cy: number };
+const arch = (x0: number, x1: number, y: number, top: number): Arch => ({ x0, x1, y, cx: (x0 + x1) / 2, cy: 2 * top - y });
+const C_D = arch(170, 1430, 230, 95);
+const C_M = arch(40, 860, 330, 190);
+const onArch = (c: Arch, t: number, drop: number) => ({
+  x: (1 - t) ** 2 * c.x0 + 2 * t * (1 - t) * c.cx + t * t * c.x1,
+  y: (1 - t) ** 2 * c.y + 2 * t * (1 - t) * c.cy + t * t * c.y + drop,
+});
+// Fairy lights hang a little below the arch, sagging a bit more than it.
+const lightString = (c: Arch, drop: number) => `M${c.x0} ${c.y + drop} Q ${c.cx} ${c.cy + drop + 30} ${c.x1} ${c.y + drop}`;
+const archLights = (c: Arch, n: number, drop: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.5) / n;
+    const p = onArch({ ...c, cy: c.cy + 30 }, t, drop);
+    return { x: p.x, y: p.y, c: ['#ffd27a', '#ff9f7a', '#9fe8c9', '#ffd27a', '#f4a3b4'][i % 5] };
+  });
+const lightsD = archLights(C_D, 18, 20);
+const lightsM = archLights(C_M, 11, 20);
+// Little diamonds woven along one ring of the rug.
+const rugMotifs = (cx: number, cy: number, rx: number, ry: number, n: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const t = (i / n) * Math.PI * 2;
+    const x = cx + rx * Math.cos(t), y = cy + ry * Math.sin(t);
+    return `M${(x - 7).toFixed(1)} ${y.toFixed(1)} L${x.toFixed(1)} ${(y - 5).toFixed(1)} L${(x + 7).toFixed(1)} ${y.toFixed(1)} L${x.toFixed(1)} ${(y + 5).toFixed(1)} Z`;
+  });
+// Rug pile: short upright fibres, light and dark, seeded so the tile is the same every build.
+const pileRnd = mulberry32(57);
+const pile = Array.from({ length: 34 }, () => {
+  const x = pileRnd() * 36, y = 3 + pileRnd() * 24, h = 2.5 + pileRnd() * 3, lean = (pileRnd() - 0.5) * 2.4;
+  return { d: `M${x.toFixed(1)} ${y.toFixed(1)} q ${(lean * 0.3).toFixed(1)} ${(-h * 0.6).toFixed(1)} ${lean.toFixed(1)} ${(-h).toFixed(1)}`, light: pileRnd() < 0.5 };
+});
+const fringe = (x: number, cy: number, dir: number) =>
+  Array.from({ length: 9 }, (_, i) => `M${x} ${cy - 40 + i * 10} l${dir * 18} ${(i - 4) * 2}`);
+// Ivy: one unbroken stem along the ceiling arch with leaves on alternating sides (thinner over the
+// middle), and branches that grow out of that stem and hang down the walls. Seeded, so every build matches.
+type Pt = [number, number];
+const leavesAlong = (at: (t: number) => number[], n: number, seed: number, keep: (t: number, r: number) => boolean = () => true) => {
+  const r = mulberry32(seed);
+  return Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.4 + r() * 0.3) / n;
+    const [x, y] = at(t);
+    const [x2, y2] = at(Math.min(1, t + 0.01));
+    const ang = (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI + 90;
+    const side = i % 2 ? 1 : -1;
+    return {
+      show: keep(t, r()),
+      t: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(ang + side * (55 + r() * 35)).toFixed(0)}) scale(${(0.8 + r() * 0.45).toFixed(2)})`,
+      c: ['#5f8f4e', '#4f7d43', '#78a35c', '#5a8a52'][Math.floor(r() * 4)],
+    };
+  }).filter((l) => l.show);
+};
+const vine = (a: Pt, b: Pt, c: Pt, e: Pt, seed: number) => {
+  const at = (t: number) => [0, 1].map((k) => (1 - t) ** 3 * a[k] + 3 * (1 - t) ** 2 * t * b[k] + 3 * (1 - t) * t * t * c[k] + t ** 3 * e[k]);
+  const n = Math.max(6, Math.round(Math.hypot(e[0] - a[0], e[1] - a[1]) / 17));
+  return { d: `M${a} C ${b} ${c} ${e}`, w: 2.2, leaves: leavesAlong(at, n, seed) };
+};
+const archVine = (c: Arch, drop: number, seed: number) => {
+  const at = (t: number) => { const p = onArch(c, t, drop); return [p.x, p.y]; };
+  const n = Math.round((c.x1 - c.x0) / 15);
+  // full at the corners, a few leaves over the middle
+  const keep = (t: number, r: number) => Math.abs(t - 0.5) > 0.2 || r < 0.3;
+  return { d: `M${c.x0} ${c.y + drop} Q ${c.cx} ${c.cy + drop} ${c.x1} ${c.y + drop}`, w: 3, leaves: leavesAlong(at, n, seed, keep) };
+};
+const fromArch = (c: Arch, t: number, drop: number): Pt => { const p = onArch(c, t, drop); return [Math.round(p.x), Math.round(p.y)]; };
+const ivyD = [
+  archVine(C_D, 6, 11),
+  vine(fromArch(C_D, 0.05, 6), [196, 262], [272, 362], [222, 476], 12),
+  vine(fromArch(C_D, 0.95, 6), [1378, 302], [1446, 384], [1404, 470], 14),
+];
+const ivyM = [
+  archVine(C_M, 6, 21),
+  vine(fromArch(C_M, 0.06, 6), [48, 420], [112, 520], [66, 640], 22),
+];
+const ink = '#5b412e';
+
+export default function Studio() {
+  // Match the viewport that the pre-hydration script selected.
+  const svg = typeof document === 'undefined' ? null : document.getElementById('room');
+  const mode = svg?.dataset.layout === 'mobile' ? 'mobile' : 'desktop';
+  const P: Record<string, string> = layouts[mode].places;
+  const viewBox = svg?.getAttribute('viewBox') ?? layouts.desktop.viewBox;
+  return (
+    <svg id="room" viewBox={viewBox} data-layout={mode} data-layouts={JSON.stringify(layouts)}
+      preserveAspectRatio="xMidYMid meet" role="group" aria-label="工作室，选择地毯上的磁带查看作品">
+      <defs>
+        <pattern id="wallpaper" width="48" height="48" patternUnits="userSpaceOnUse">
+          <rect width="48" height="48" fill="#efd9b7" />
+          <rect x="0" width="14" height="48" fill="#ead0aa" />
+          <circle cx="31" cy="12" r="2" fill="#e3c497" /><circle cx="31" cy="36" r="2" fill="#e3c497" />
+        </pattern>
+        <pattern id="rug-pile" width="36" height="28" patternUnits="userSpaceOnUse">
+          {pile.map((f, i) => <path key={i} d={f.d} stroke={f.light ? '#fbe2bb' : '#8e4a30'} strokeOpacity={f.light ? 0.4 : 0.22} strokeWidth="1.3" strokeLinecap="round" fill="none" />)}
+        </pattern>
+        <pattern id="planks" width="220" height="44" patternUnits="userSpaceOnUse">
+          <rect width="220" height="44" fill="#b98559" />
+          <rect y="42" width="220" height="2" fill="#9a6a45" />
+          <rect x="150" width="2" height="44" fill="#9a6a45" />
+          <path d="M10 14 Q 60 10 120 16 M40 30 Q 90 26 140 31 M160 20 Q 190 17 214 22" stroke="#a8754d" strokeWidth="2" fill="none" />
+        </pattern>
+        <pattern id="cork" width="14" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="4" r="1.3" fill="#b5864f" /><circle cx="10" cy="9" r="1" fill="#dcb07a" /><circle cx="7" cy="12" r="0.8" fill="#a97a45" />
+        </pattern>
+        <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse">
+          <path d="M0 3 H6 M3 0 V6" stroke="#cdb487" strokeWidth="1" />
+        </pattern>
+        <pattern id="static-noise" width="24" height="24" patternUnits="userSpaceOnUse">
+          <rect width="24" height="24" fill="#2a2a2a" />
+          {noise.map((n, i) => <rect key={i} x={n.x} y={n.y} width={n.w} height="1" fill={`rgb(${n.g},${n.g},${n.g})`} />)}
+        </pattern>
+        <linearGradient id="tape-sheen" x1="0" y1="0" x2="0.6" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.28" /><stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="tv-glow-grad" cx="0.5" cy="0.5" r="0.6">
+          <stop offset="0" stopColor="#5fd3a8" stopOpacity="0.32" /><stop offset="1" stopColor="#5fd3a8" stopOpacity="0.04" />
+        </radialGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f7b980" /><stop offset="0.55" stopColor="#f19173" /><stop offset="1" stopColor="#b9708c" />
+        </linearGradient>
+        <linearGradient id="spine-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.28" /><stop offset="0.35" stopColor="#fff" stopOpacity="0" /><stop offset="0.75" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.22" />
+        </linearGradient>
+        <radialGradient id="soft-shadow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#3b2414" stopOpacity="0.32" /><stop offset="0.6" stopColor="#3b2414" stopOpacity="0.16" /><stop offset="1" stopColor="#3b2414" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="rug-shade" cx="0.5" cy="0.42" r="0.55">
+          <stop offset="0" stopColor="#fff4e0" stopOpacity="0.16" /><stop offset="0.7" stopColor="#fff4e0" stopOpacity="0" /><stop offset="1" stopColor="#5a2e18" stopOpacity="0.18" />
+        </radialGradient>
+        <radialGradient id="warm-light" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#ffd08a" stopOpacity="0.38" /><stop offset="1" stopColor="#ffd08a" stopOpacity="0" />
+        </radialGradient>
+        <pattern id="treewall" width="192" height="300" patternUnits="userSpaceOnUse">
+          <rect x="0" width="64" height="300" fill="#cf9a66" />
+          <rect x="0" width="3" height="300" fill="#9c6b42" />
+          <path d="M16 0 Q 21 70 14 150 T 18 300 M44 0 Q 39 90 47 180 T 42 300" stroke="#b9824f" strokeWidth="1.6" fill="none" />
+          <ellipse cx="32" cy="70" rx="5" ry="9" fill="#ad7646" stroke="#91603a" strokeWidth="1.5" />
+          <rect x="64" width="64" height="300" fill="#c99261" />
+          <rect x="64" width="3" height="300" fill="#9c6b42" />
+          <path d="M80 0 Q 85 70 78 150 T 82 300 M108 0 Q 103 90 111 180 T 106 300" stroke="#b47d4b" strokeWidth="1.6" fill="none" />
+          <rect x="128" width="64" height="300" fill="#d3a06c" />
+          <rect x="128" width="3" height="300" fill="#9c6b42" />
+          <path d="M144 0 Q 149 70 142 150 T 146 300 M172 0 Q 167 90 175 180 T 170 300" stroke="#bc8653" strokeWidth="1.6" fill="none" />
+          <ellipse cx="160" cy="214" rx="5" ry="9" fill="#ad7646" stroke="#91603a" strokeWidth="1.5" />
+          <rect x="64" y="238" width="64" height="3" fill="#9c6b42" />
+        </pattern>
+        <pattern id="bark" width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect width="40" height="40" fill="#7c5134" />
+          <path d="M6 0 Q 10 20 5 40 M22 0 Q 18 22 24 40 M34 0 Q 37 18 32 40" stroke="#664029" strokeWidth="3" fill="none" />
+          <path d="M14 8 Q 16 14 13 20" stroke="#8f603f" strokeWidth="2" fill="none" />
+        </pattern>
+        <clipPath id="porthole"><circle r="102" /></clipPath>
+        <g id="window-art">
+          <circle r="124" fill="#7c5134" stroke={ink} strokeWidth="2.5" />
+          <circle r="110" fill="#9c6a45" />
+          <g clipPath="url(#porthole)">
+            <rect x="-110" y="-110" width="220" height="220" fill="url(#sky)" />
+            <circle cx="34" cy="20" r="30" fill="#ffe2a6" opacity="0.9" />
+            <path d="M-110 50 Q -40 10 20 40 T 110 30 V110 H-110 Z" fill="#8f5a74" />
+            <path d="M-110 74 Q -20 46 50 70 T 110 64 V110 H-110 Z" fill="#6e4660" />
+            <path d="M-60 -110 Q -40 -60 -90 -20 M60 -110 Q 40 -70 96 -40" stroke="#5d7a4a" strokeWidth="5" fill="none" />
+          </g>
+          <path d="M0 -102 V102 M-102 0 H102" stroke="#9c6a45" strokeWidth="8" />
+          <circle r="102" fill="none" stroke="#5c3a22" strokeWidth="4" />
+          <g fill="#7fae69" stroke={ink} strokeWidth="1.6">
+            <path d="M70 -112 q 30 -22 52 -6 q -22 26 -52 6 z" /><path d="M96 -88 q 34 -4 44 20 q -30 10 -44 -20 z" />
+            <path d="M-96 -96 q -28 -20 -48 -2 q 22 22 48 2 z" /><path d="M-118 -64 q -30 4 -36 28 q 28 4 36 -28 z" fill="#6f9a5d" />
+          </g>
+        </g>
+        <g id="ladder-art">
+          <path d="M4 0 V480 M50 0 V480" stroke="#7a4e2d" strokeWidth="10" strokeLinecap="round" />
+          <path d="M4 0 V480 M50 0 V480" stroke="#9c6a45" strokeWidth="5" strokeLinecap="round" />
+          {[40, 100, 160, 220, 280, 340, 400, 460].map((y, i) => <path key={i} d={`M4 ${y} H50`} stroke="#8a5a36" strokeWidth="8" strokeLinecap="round" />)}
+        </g>
+        <g id="lantern-art">
+          <circle cx="0" cy="34" r="74" fill="url(#warm-light)" />
+          <path d="M-14 0 H14 L20 10 H-20 Z" fill="#5b412e" />
+          <rect x="-16" y="10" width="32" height="44" rx="6" fill="#ffd58a" stroke="#5b412e" strokeWidth="3" />
+          <path d="M-5 10 V54 M5 10 V54" stroke="#5b412e" strokeWidth="1.5" opacity="0.6" />
+          <circle cx="0" cy="34" r="7" fill="#fff3c4" />
+          <path d="M-18 54 H18 L12 62 H-12 Z" fill="#5b412e" />
+        </g>
+        <g id="shelf-art">
+          <rect x="0" y="0" width="118" height="10" rx="2" fill="#9c6a45" stroke={ink} strokeWidth="2" />
+          <path d="M14 10 L14 26 L30 10 M104 10 L104 26 L88 10" stroke="#7a4e2d" strokeWidth="4" fill="none" />
+          <rect x="8" y="-40" width="12" height="40" fill="#c96f53" stroke={ink} strokeWidth="1.5" />
+          <rect x="20" y="-46" width="14" height="46" fill="#5f8fa8" stroke={ink} strokeWidth="1.5" />
+          <rect x="34" y="-36" width="10" height="36" fill="#e3b85b" stroke={ink} strokeWidth="1.5" />
+          <rect x="46" y="-34" width="11" height="34" transform="rotate(14 46 0)" fill="#8e7cc3" stroke={ink} strokeWidth="1.5" />
+          <rect x="72" y="-30" width="26" height="30" rx="6" fill="#cfe3d6" fillOpacity="0.85" stroke={ink} strokeWidth="1.5" />
+          <rect x="70" y="-36" width="30" height="7" rx="2" fill="#b98559" stroke={ink} strokeWidth="1.5" />
+          <circle cx="80" cy="-12" r="4" fill="#e2574c" /><circle cx="90" cy="-16" r="3.5" fill="#f2c14e" />
+        </g>
+        <g id="plant-art">
+          <path d="M40 60 Q 10 20 24 -10 Q 44 20 46 58 Z" fill="#6f9a5d" stroke={ink} strokeWidth="2" />
+          <path d="M50 60 Q 70 10 96 0 Q 84 36 56 62 Z" fill="#7fae69" stroke={ink} strokeWidth="2" />
+          <path d="M44 62 Q 30 30 0 26 Q 14 56 42 66 Z" fill="#5f8a4f" stroke={ink} strokeWidth="2" />
+          <path d="M18 58 H82 L74 110 H26 Z" fill="#c9714f" stroke={ink} strokeWidth="2.5" />
+          <rect x="14" y="54" width="72" height="12" rx="3" fill="#d9845f" stroke={ink} strokeWidth="2.5" />
+        </g>
+        <g id="table-art">
+          <rect x="0" y="0" width="180" height="14" rx="4" fill="#9c6a45" stroke={ink} strokeWidth="3" />
+          <path d="M18 14 L24 92 M162 14 L156 92" stroke="#7a4e2d" strokeWidth="9" strokeLinecap="round" />
+          <path d="M22 56 H158" stroke="#7a4e2d" strokeWidth="6" />
+        </g>
+        <g id="ivy-leaf">
+          <path d="M0 0 C -3 -4 -11 -4 -12 -10 C -13 -15 -8 -17 -6 -15 C -7 -21 -2 -24 0 -26 C 2 -24 7 -21 6 -15 C 8 -17 13 -15 12 -10 C 11 -4 3 -4 0 0 Z" stroke="#33502c" strokeWidth="1.3" strokeLinejoin="round" />
+          <path d="M0 -1 V-20 M0 -8 L-7 -12 M0 -8 L7 -12" stroke="#c9dfa8" strokeOpacity="0.55" strokeWidth="1" fill="none" strokeLinecap="round" />
+        </g>
+      </defs>
+
+      {/* background: desktop (inside a hollow tree) */}
+      <g className="bg" data-for="desktop">
+        <rect x="-1600" y="-1600" width="4800" height="2240" fill="url(#treewall)" />
+        <ellipse cx="1175" cy="320" rx="380" ry="300" fill="url(#warm-light)" />
+        <path d={`M-1600 -1600 H3200 V640 L${C_D.x1} ${C_D.y} Q ${C_D.cx} ${C_D.cy} ${C_D.x0} ${C_D.y} L-1600 640 Z`} fill="url(#bark)" />
+        <path d={`M${C_D.x0} ${C_D.y} Q ${C_D.cx} ${C_D.cy} ${C_D.x1} ${C_D.y}`} stroke="#5c3a22" strokeWidth="7" fill="none" />
+        <path d={`M${C_D.x0 + 8} ${C_D.y + 10} Q ${C_D.cx} ${C_D.cy + 22} ${C_D.x1 - 8} ${C_D.y + 10}`} stroke="#a8754d" strokeWidth="2" fill="none" opacity="0.6" />
+        <use href="#ladder-art" x="198" y="160" />
+        {ivyD.map((v, i) => <g key={i}><path d={v.d} stroke="#4c5f2e" strokeWidth={v.w} fill="none" strokeLinecap="round" />{v.leaves.map((l, i) => <use key={i} href="#ivy-leaf" transform={l.t} fill={l.c} />)}</g>)}
+        <rect x="-1600" y="620" width="4800" height="900" fill="url(#planks)" />
+        <rect x="-1600" y="606" width="4800" height="18" fill="#7c5134" stroke={ink} strokeWidth="2" />
+        <use href="#window-art" x="1175" y="300" />
+        <use href="#shelf-art" x="1318" y="300" />
+        <path d="M1000 112 V172" stroke="#5b412e" strokeWidth="2" />
+        <use href="#lantern-art" x="1000" y="170" />
+        <path d={lightString(C_D, 20)} stroke="#5a4030" strokeWidth="2" fill="none" />
+        {lightsD.map((l, i) => <g key={i}><circle cx={l.x} cy={l.y} r="11" fill={l.c} opacity="0.25" /><circle cx={l.x} cy={l.y} r="5" fill={l.c} stroke={ink} strokeWidth="1.2" /></g>)}
+        <ellipse cx="900" cy="735" rx="650" ry="104" fill="#b8634a" />
+        <ellipse cx="900" cy="735" rx="622" ry="90" fill="#dfa06c" />
+        <ellipse cx="900" cy="735" rx="560" ry="72" fill="#c9784f" />
+        <ellipse cx="900" cy="735" rx="528" ry="60" fill="#e6b27c" />
+        <ellipse cx="900" cy="735" rx="650" ry="104" fill="url(#rug-pile)" />
+        <ellipse cx="900" cy="735" rx="650" ry="104" fill="url(#rug-shade)" />
+        {rugMotifs(900, 735, 591, 81, 46).map((m, i) => <path key={i} d={m} fill="#8e4e3c" opacity="0.7" />)}
+        {fringe(250, 735, -1).concat(fringe(1550, 735, 1)).map((f, i) => <path key={i} d={f} stroke="#e8c79a" strokeWidth="3" strokeLinecap="round" />)}
+        <ellipse cx="840" cy="622" rx="190" ry="14" fill="url(#soft-shadow)" />
+        <use href="#table-art" x="1120" y="548" />
+        <ellipse cx="1210" cy="642" rx="100" ry="10" fill="url(#soft-shadow)" />
+        <use href="#plant-art" x="1334" y="512" />
+      </g>
+
+      {/* background: mobile */}
+      <g className="bg" data-for="mobile">
+        <rect x="-900" y="-1600" width="2700" height="2620" fill="url(#treewall)" />
+        <ellipse cx="705" cy="420" rx="300" ry="280" fill="url(#warm-light)" />
+        <path d={`M-900 -1600 H1800 V700 L${C_M.x1} ${C_M.y} Q ${C_M.cx} ${C_M.cy} ${C_M.x0} ${C_M.y} L-900 700 Z`} fill="url(#bark)" />
+        <path d={`M${C_M.x0} ${C_M.y} Q ${C_M.cx} ${C_M.cy} ${C_M.x1} ${C_M.y}`} stroke="#5c3a22" strokeWidth="7" fill="none" />
+        <path d={`M${C_M.x0 + 8} ${C_M.y + 10} Q ${C_M.cx} ${C_M.cy + 22} ${C_M.x1 - 8} ${C_M.y + 10}`} stroke="#a8754d" strokeWidth="2" fill="none" opacity="0.6" />
+        <use href="#ladder-art" transform="translate(50 300) scale(1 1.48)" />
+        {ivyM.map((v, i) => <g key={i}><path d={v.d} stroke="#4c5f2e" strokeWidth={v.w} fill="none" strokeLinecap="round" />{v.leaves.map((l, i) => <use key={i} href="#ivy-leaf" transform={l.t} fill={l.c} />)}</g>)}
+        <rect x="-900" y="1000" width="2700" height="1000" fill="url(#planks)" />
+        <rect x="-900" y="986" width="2700" height="18" fill="#7c5134" stroke={ink} strokeWidth="2" />
+        <use href="#window-art" transform="translate(705 420) scale(0.8)" />
+        <path d="M548 196 V302" stroke="#5b412e" strokeWidth="2" />
+        <use href="#lantern-art" x="548" y="300" />
+        <path d={lightString(C_M, 20)} stroke="#5a4030" strokeWidth="2" fill="none" />
+        {lightsM.map((l, i) => <g key={i}><circle cx={l.x} cy={l.y} r="11" fill={l.c} opacity="0.25" /><circle cx={l.x} cy={l.y} r="5" fill={l.c} stroke={ink} strokeWidth="1.2" /></g>)}
+        <ellipse cx={RUG_M.cx} cy={RUG_M.cy} rx={RUG_M.rx} ry={RUG_M.ry} fill="#b8634a" />
+        <ellipse cx={RUG_M.cx} cy={RUG_M.cy} rx={RUG_M.rx - 26} ry={RUG_M.ry - 17} fill="#dfa06c" />
+        <ellipse cx={RUG_M.cx} cy={RUG_M.cy} rx={RUG_M.rx - 76} ry={RUG_M.ry - 47} fill="#c9784f" />
+        <ellipse cx={RUG_M.cx} cy={RUG_M.cy} rx={RUG_M.rx - 104} ry={RUG_M.ry - 65} fill="#e6b27c" />
+        <ellipse cx={RUG_M.cx} cy={RUG_M.cy} rx={RUG_M.rx} ry={RUG_M.ry} fill="url(#rug-pile)" />
+        <ellipse cx={RUG_M.cx} cy={RUG_M.cy} rx={RUG_M.rx} ry={RUG_M.ry} fill="url(#rug-shade)" />
+        {rugMotifs(RUG_M.cx, RUG_M.cy, RUG_M.rx - 51, RUG_M.ry - 32, 36).map((m, i) => <path key={i} d={m} fill="#8e4e3c" opacity="0.7" />)}
+        <ellipse cx="630" cy="1002" rx="190" ry="14" fill="url(#soft-shadow)" />
+        <use href="#table-art" x="96" y="860" />
+        <ellipse cx="186" cy="1006" rx="100" ry="10" fill="url(#soft-shadow)" />
+        <use href="#plant-art" transform="translate(768 908) scale(0.8)" />
+      </g>
+
+      <g id="camera">
+        <g data-place="board" transform={P.board}><Corkboard /></g>
+        <g data-place="tv" transform={P.tv}><Tv /></g>
+        <g data-place="radio" transform={P.radio}><Radio /></g>
+        {boxed.length > 0 && <g data-place="box" transform={P.box}><TapeBox tapes={boxed} /></g>}
+        <g data-place="lang" transform={P.lang}><LangSwitch /></g>
+
+        {/* tapes lie on the floor under the cable and the console; a flying tape is drawn on top (timelines) */}
+        <g id="tapes">
+          {drawOrder.map(({ t, i }) => (
+            <g key={t.slug} data-place={`tape:${t.slug}`} transform={P[`tape:${t.slug}`]}>
+              <Cassette slug={t.slug} title={t.title} shortTitle={t.shortTitle} color={t.color} inProgress={t.status === 'in-progress'} rot={turn[i]} />
+            </g>
+          ))}
+          {boxed.map((t) => (
+            <g key={t.slug} data-place={`tape:${t.slug}`} data-boxed="" transform={P[`tape:${t.slug}`]}>
+              <Cassette slug={t.slug} title={t.title} shortTitle={t.shortTitle} color={t.color} inProgress={t.status === 'in-progress'} rot={0} />
+            </g>
+          ))}
+        </g>
+
+        <path className="bmo-cable bg" data-for="desktop" d="M517 569 C 565 690, 640 660, 662 540 S 672 384, 697 378" stroke="#2b2b2b" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path className="bmo-cable bg" data-for="mobile" d="M357 1114 C 410 1160, 450 1110, 458 1000 S 466 770, 487 757" stroke="#2b2b2b" strokeWidth="5" fill="none" strokeLinecap="round" />
+        {/* before the intro: the cable runs from the TV and lies on the floor, its plug where the console's hand will find it */}
+        <g className="cable-loose bg" data-for="desktop" opacity="0">
+          <path d="M697 378 C 668 384, 664 520, 672 596 S 600 716, 560 712 S 522 702, 511 701" stroke="#2b2b2b" strokeWidth="5" fill="none" strokeLinecap="round" />
+          <rect x="497" y="695" width="14" height="12" rx="2.5" fill="#3a3a3a" stroke="#1f1f1f" strokeWidth="1.5" /><path d="M500 698 H508" stroke="#777" strokeWidth="1.2" strokeLinecap="round" />
+        </g>
+        <g className="cable-loose bg" data-for="mobile" opacity="0">
+          <path d="M487 758 C 462 764, 458 900, 466 990 S 430 1200, 395 1236 S 360 1247, 351 1246" stroke="#2b2b2b" strokeWidth="5" fill="none" strokeLinecap="round" />
+          <rect x="337" y="1240" width="14" height="12" rx="2.5" fill="#3a3a3a" stroke="#1f1f1f" strokeWidth="1.5" /><path d="M340 1243 H348" stroke="#777" strokeWidth="1.2" strokeLinecap="round" />
+        </g>
+
+        <g data-place="bmo" transform={P.bmo}><Bmo /></g>
+
+        <g data-place="hint" transform={P.hint}><TapeHint /></g>
+
+      </g>
+
+    </svg>
+  );
+}

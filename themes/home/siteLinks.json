@@ -1,0 +1,32 @@
+[
+  {
+    "icon": "Book",
+    "name": "学术简历",
+    "link": "/academic/"
+  },
+  {
+    "icon": "Compass",
+    "name": "生活",
+    "link": "/life/"
+  },
+  {
+    "icon": "LaptopCode",
+    "name": "工作",
+    "link": "/work/"
+  },
+  {
+    "icon": "Blog",
+    "name": "分享",
+    "link": "/share/"
+  },
+  {
+    "icon": "Cloud",
+    "name": "论文",
+    "link": "/academic/publications/"
+  },
+  {
+    "icon": "Fire",
+    "name": "长文",
+    "link": "/share/night-route/"
+  }
+]

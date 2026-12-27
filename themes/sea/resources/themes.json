@@ -1,0 +1,99 @@
+{
+  "default": "fox",
+  "themes": [
+    {
+      "id": "fox",
+      "name": "海边的狐狸",
+      "swatch": [
+        "#cde6fa",
+        "#ffe6c2",
+        "#ff8559",
+        "#16314c"
+      ]
+    },
+    {
+      "id": "cat",
+      "name": "藤蔓中的猫",
+      "swatch": [
+        "#e2f0d3",
+        "#ffefc0",
+        "#e2572f",
+        "#17301d"
+      ]
+    },
+    {
+      "id": "lion",
+      "name": "草原上的狮子",
+      "swatch": [
+        "#ffd9a1",
+        "#ff9c55",
+        "#ffe7a0",
+        "#2f1708"
+      ]
+    },
+    {
+      "id": "owl",
+      "name": "夜里的猫头鹰",
+      "swatch": [
+        "#d8ccfb",
+        "#f8c3da",
+        "#ffc15e",
+        "#1b1740"
+      ]
+    },
+    {
+      "id": "bear",
+      "name": "森林里的熊",
+      "swatch": [
+        "#dfecdd",
+        "#f9f0cf",
+        "#e8623a",
+        "#12241a"
+      ]
+    },
+    {
+      "id": "penguin",
+      "name": "雪地里的企鹅",
+      "swatch": [
+        "#dbf0fa",
+        "#f5e8f3",
+        "#ff9a3d",
+        "#22475f"
+      ]
+    },
+    {
+      "id": "tortoise",
+      "name": "沙漠里的陆龟",
+      "swatch": [
+        "#ffe2bc",
+        "#ffbd84",
+        "#e8473a",
+        "#3a2012"
+      ]
+    }
+  ],
+  "scenes": {
+    "pages": {
+      "home": {
+        "v": 0,
+        "focus": 0.65
+      },
+      "about": {
+        "v": 1,
+        "focus": 0.358
+      },
+      "work": {
+        "v": 2,
+        "focus": 0.683
+      },
+      "code": {
+        "v": 3,
+        "focus": 0.325
+      },
+      "gallery": {
+        "v": 4,
+        "focus": 0.517
+      }
+    }
+  }
+}
